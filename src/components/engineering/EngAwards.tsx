@@ -14,7 +14,7 @@ export default function EngAwards() {
           {sections.awards.items.map((award) => (
             <li key={award.title}>
               <div>
-                {award.title} <strong>{award.prize}</strong>
+                <strong>[{award.prize}]</strong> {award.title}
                 <div>
                   {award.organizer} · <time dateTime={award.date}>{award.date.replace('-', '.')}</time>
                 </div>

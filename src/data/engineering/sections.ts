@@ -14,9 +14,9 @@ export const engineeringSections = {
     title: 'Awards',
     items: [
       {
-        title: '한국창업학회 추계학술대회 학생창업 창업아이디어 경진대회',
+        title: '2026 한국창업학회 창업아이디어 경진대회',
         prize: '대상',
-        organizer: '사단법인 한국창업학회',
+        organizer: '(사)한국창업학회',
         date: '2026-11',
       },
     ],
