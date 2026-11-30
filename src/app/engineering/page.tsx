@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 
 import ContactSection from '@/components/ContactSection';
 import EngAbout from '@/components/engineering/EngAbout';
+import EngAwards from '@/components/engineering/EngAwards';
 import EngTechStack from '@/components/engineering/EngTechStack';
 import ProjectGrid from '@/components/engineering/ProjectGrid';
 import { engineeringSections as sections } from '@/data/engineering/sections';
@@ -18,6 +19,7 @@ export default function EngineeringPage() {
     <main className="portfolio-page">
       <div className="portfolio-main">
         <EngAbout />
+        <EngAwards />
         <EngTechStack />
         <ProjectGrid />
         <ContactSection />
