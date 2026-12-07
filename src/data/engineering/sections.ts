@@ -14,10 +14,24 @@ export const engineeringSections = {
     title: 'Awards',
     items: [
       {
-        title: '2026 한국창업학회 창업아이디어 경진대회',
+        title: '한국창업학회 창업아이디어 경진대회',
         prize: '대상',
-        organizer: '(사)한국창업학회',
-        date: '2026-11',
+        description: '공유 PM 배터리 교환을 운영사 공동으로 처리하는 B2B 모델 B-POOL 제안',
+      },
+      {
+        title: '한국정보기술학회 대학생논문 경진대회',
+        prize: '동상',
+        description: '배송차량 옥외광고 기획을 위한 공공데이터 기반 후보지역 선정 시스템 : 최소최대 후회 기준의 적용',
+      },
+      {
+        title: '한국전기학회 부산지회 캡스톤디자인 경진대회',
+        prize: '장려상',
+        description: 'AlertLens: 전력설비 원격 감시 환경에서 설정 변경에 따른 경보 누락·오전달 검출 소프트웨어 도구',
+      },
+      {
+        title: 'LG CNS AM INSPIRE CAMP 최종 팀프로젝트',
+        prize: '우수상',
+        description: 'SentiStock: 투자 시장을 읽고 감정으로 타이밍을 포착하는 감정 기반 투자 인사이트',
       },
     ],
   },

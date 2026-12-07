@@ -1,6 +1,6 @@
 // 전체 사이트 껍데기: 모든 페이지에 폰트, 전역 CSS, 테마 초기화, 공통 헤더, 푸터를 감쌉니다.
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Geist, Geist_Mono, Nanum_Gothic_Coding } from 'next/font/google';
 
 import RevealObserver from '@/components/RevealObserver';
 import SiteFooter from '@/components/SiteFooter';
@@ -16,6 +16,14 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
+});
+
+// 한글이 들어간 코딩 글꼴: 수상 설명처럼 작게 덧붙이는 글에 씁니다.
+const nanumCoding = Nanum_Gothic_Coding({
+  variable: '--font-nanum-coding',
+  weight: '400',
+  subsets: ['latin'],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -62,7 +70,7 @@ export default async function RootLayout({
         {/* 스크롤 리빌 준비: 첫 화면이 그려지기 전에 숨김 상태를 켜서, 보였다가 사라지는 깜빡임을 막습니다. */}
         <script dangerouslySetInnerHTML={{ __html: REVEAL_INIT_SCRIPT }} />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${nanumCoding.variable} font-sans antialiased`}>
         <SiteHeader initialTheme={initialTheme} />
         {children}
         <SiteFooter />
