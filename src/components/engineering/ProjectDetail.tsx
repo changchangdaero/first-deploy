@@ -66,7 +66,7 @@ function DetailSection({
 
 function TextList({ items }: { items: string[] }) {
   return (
-    <ul className="profile-list project-detail__list">
+    <ul className="project-detail__list">
       {items.map((item) => (
         <li key={item}>
           <RichText text={item} />
@@ -119,7 +119,7 @@ function Figure({
 
 function ProjectLinks({ project, keys }: { project: Project; keys: LinkKey[] }) {
   return (
-    <div className="showcase-project-card__links project-detail__links">
+    <div className="project-detail__links mono">
       {keys.map((key) => {
         const Icon = LINK_ICONS[key];
         return (
@@ -216,13 +216,13 @@ export default function ProjectDetail({ project }: { project: Project }) {
 
   return (
     <article className="project-detail">
-      <Link href="/engineering#projects" className="text-link project-detail__back">
+      <Link href="/#engineering" className="project-detail__back mono">
         ← {labels.back}
       </Link>
 
       {/* ① 요약 */}
       <header className="project-detail__header" data-reveal>
-        <div className="project-detail__meta">
+        <div className="project-detail__meta mono">
           <span className={`project-status project-status--${project.status}`}>
             {PROJECT_STATUS_LABELS[project.status]}
           </span>
@@ -230,7 +230,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
         </div>
         <h1 className="project-detail__title">{project.title}</h1>
         <p className="project-detail__summary">{project.summary}</p>
-        {project.award ? <p className="showcase-project-card__highlight">{'// '}{project.award}</p> : null}
+        {project.award ? <p className="project-detail__award mono">{project.award}</p> : null}
         {project.background ? (
           <p className="project-detail__background">
             <RichText text={project.background} />
@@ -258,7 +258,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
       {project.stack.length > 0 || techChoices.length > 0 ? (
         <DetailSection title={labels.stack}>
           {project.stack.length > 0 ? (
-            <ul className="showcase-project-card__stack project-detail__stack">
+            <ul className="project-detail__stack mono">
               {project.stack.map((technology) => (
                 <li key={technology}>{technology}</li>
               ))}

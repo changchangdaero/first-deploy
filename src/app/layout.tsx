@@ -1,81 +1,56 @@
-// 전체 사이트 껍데기: 모든 페이지에 폰트, 전역 CSS, 테마 초기화, 공통 헤더, 푸터를 감쌉니다.
-import type { Metadata } from 'next';
-import { Geist, Geist_Mono, Nanum_Gothic_Coding } from 'next/font/google';
+// 사이트 껍데기: 글꼴(Pretendard + Geist Mono), 전역 CSS, 검색·공유용 정보를 모든 페이지에 씌웁니다.
+// 머리줄·연락처는 페이지마다 다르게 쓰여서 각 페이지가 직접 넣습니다.
+import type { Metadata, Viewport } from 'next';
 
-import RevealObserver from '@/components/RevealObserver';
-import SiteFooter from '@/components/SiteFooter';
-import SiteHeader from '@/components/SiteHeader';
-import { getInitialTheme } from '@/lib/theme';
 import './globals.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-});
-
-// 한글이 들어간 코딩 글꼴: 수상 설명처럼 작게 덧붙이는 글에 씁니다.
-const nanumCoding = Nanum_Gothic_Coding({
-  variable: '--font-nanum-coding',
-  weight: '400',
-  subsets: ['latin'],
-  preload: false,
-});
+// 공유 이미지 주소의 기준: 직접 정한 주소 → Vercel 실제 주소 → 내 컴퓨터
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000');
+const DESCRIPTION = 'DevOps와 AI를 공부하고, 시와 산문을 씁니다.';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Changmin.dev',
-    template: '%s | Changmin.dev',
+    default: '유창민',
+    template: '%s · 유창민',
   },
-  description: 'Hello changmin World!',
+  description: DESCRIPTION,
   openGraph: {
-    title: 'Changmin.dev',
-    description: 'Hello changmin World!',
+    title: '유창민',
+    description: DESCRIPTION,
+    siteName: 'Changmin.dev',
+    locale: 'ko_KR',
+    type: 'website',
   },
   twitter: {
-    title: 'Changmin.dev',
-    description: 'Hello changmin World!',
-  },
-  icons: {
-    icon: [
-      { url: '/favicon.ico', sizes: 'any' },
-      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
-    ],
-    shortcut: '/favicon.ico',
-    apple: [
-      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
+    card: 'summary_large_image',
+    title: '유창민',
+    description: DESCRIPTION,
   },
 };
 
-const REVEAL_INIT_SCRIPT =
-  "if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('reveal-ready')";
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#0b0b0b',
+};
 
-export default async function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const initialTheme = await getInitialTheme();
-
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    // suppressHydrationWarning: 아래 head 스크립트가 그리기 전에 html에 reveal-ready 클래스를 붙이기 때문입니다.
-    <html lang="ko" data-theme={initialTheme} style={{ colorScheme: initialTheme }} suppressHydrationWarning>
+    <html lang="ko" suppressHydrationWarning>
       <head>
-        {/* 스크롤 리빌 준비: 첫 화면이 그려지기 전에 숨김 상태를 켜서, 보였다가 사라지는 깜빡임을 막습니다. */}
-        <script dangerouslySetInnerHTML={{ __html: REVEAL_INIT_SCRIPT }} />
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {/* 글꼴: Pretendard(본문·제목) + Geist Mono(라벨·터미널). 3D 화면의 코드 글씨도 Geist Mono 이름으로 그림 */}
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font -- App Router의 루트 레이아웃이라 모든 페이지에 적용됨 */}
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${nanumCoding.variable} font-sans antialiased`}>
-        <SiteHeader initialTheme={initialTheme} />
-        {children}
-        <SiteFooter />
-        <RevealObserver />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

@@ -153,6 +153,39 @@ export async function getVisitorStats(): Promise<VisitorStats> {
   return { today: todayCount ?? 0, total: totalCount ?? 0 };
 }
 
+// '운영 중' 숫자: 최근 5분 안에 들어온 방문자 수(현재 접속)와 최근 24시간의 시간대별 방문 수.
+// 봇으로 분류된 방문은 빼고, 분석 로그 표가 없으면 하루 방문 표의 마지막 방문 시각으로 대신 셉니다.
+export async function getVisitorPulse(): Promise<{ now: number; hourly: number[] }> {
+  const supabase = createAdminSupabase();
+  const end = Date.now();
+  const since = new Date(end - 24 * 3600 * 1000).toISOString();
+  let times: string[] = [];
+  const logs = await supabase
+    .from('visitor_visit_logs')
+    .select('last_visited_at, visitor_class')
+    .gte('last_visited_at', since)
+    .neq('visitor_class', 'bot')
+    .limit(5000);
+  if (!logs.error) {
+    times = (logs.data ?? []).map((row) => row.last_visited_at as string);
+  } else if (isMissingVisitLogTable(logs.error)) {
+    const daily = await supabase.from('visitor_daily_visits').select('visited_at').gte('visited_at', since).limit(5000);
+    if (daily.error) throw new Error(daily.error.message);
+    times = (daily.data ?? []).map((row) => row.visited_at as string);
+  } else {
+    throw new Error(logs.error.message);
+  }
+  const hourly = new Array(24).fill(0);
+  let now = 0;
+  for (const t of times) {
+    const ago = end - new Date(t).getTime();
+    if (ago < 0 || ago >= 24 * 3600 * 1000) continue;
+    hourly[23 - Math.floor(ago / (3600 * 1000))] += 1;
+    if (ago < 5 * 60 * 1000) now += 1;
+  }
+  return { now, hourly };
+}
+
 export async function recordVisitorVisit(visitorId: string) {
   if (!isValidVisitorId(visitorId)) throw new Error('유효하지 않은 visitor id 입니다.');
   const supabase = createAdminSupabase();
