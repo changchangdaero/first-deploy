@@ -817,7 +817,7 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
   stage.querySelectorAll('img').forEach((img) => { if (!img.complete) on(img, 'load', crResize); });
 
   // ───────── 운영 중: 실제 방문 기록 · 응답 시간 · 마지막 배포 ─────────
-  const stat = { now: null, today: null, latency: null, hourly: null };
+  const stat = { now: null, today: null, total: null, latency: null, hourly: null };
   const spark = $('spark'), sctx = spark.getContext('2d');
   function drawSpark() {
     const P = 2, w = Math.ceil(spark.clientWidth / P), h = Math.ceil(88 / P);
@@ -851,12 +851,14 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
   function paintStats() {
     $('sNow').textContent = fmt(stat.now);
     $('sToday').textContent = fmt(stat.today);
+    $('sTotal').textContent = fmt(stat.total);
     $('sLat').textContent = fmt(stat.latency);
     drawSpark();
   }
   const takeStats = (s) => {
     if (!s || s.error || typeof s.today !== 'number') return; // 기록을 못 읽으면 '-' 그대로
     stat.today = s.today;
+    if (typeof s.total === 'number') stat.total = s.total;
     if (typeof s.now === 'number') stat.now = Math.max(1, s.now); // 지금 보고 있는 나도 포함
     if (Array.isArray(s.hourly)) stat.hourly = s.hourly;
   };
@@ -931,7 +933,7 @@ ${hasLog ? `  ${link('git log')}        이 사이트의 최근 커밋\n` : ''} 
 <span class="k">github</span>  github.com/${GITHUB_USER}
 <span class="k">brunch</span>  brunch.co.kr/@changchangdaero
 <span class="k">insta</span>   instagram.com/chang_y.u`,
-    uptime: () => `<span class="ok">up</span> ${since() || '-'} · 현재 접속 ${fmt(stat.now)} · 오늘 방문 ${fmt(stat.today)} · 응답 ${fmt(stat.latency)}ms`,
+    uptime: () => `<span class="ok">up</span> ${since() || '-'} · 현재 접속 ${fmt(stat.now)} · 방문 오늘 ${fmt(stat.today)} / 총 ${fmt(stat.total)} · 응답 ${fmt(stat.latency)}ms`,
   };
   if (hasLog) CMDS['git log'] = () => commits.map((c, i) => `<span class="h">${esc(c.sha)}</span> ${i === 0 ? '<span class="k">(HEAD -&gt; main)</span> ' : ''}${esc(c.message)}`).join('\n');
   for (const p of PROJECTS) CMDS[`cat projects/${p.slug}`] = () => `<span class="hd"># ${esc(p.title)}</span>

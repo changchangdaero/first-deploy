@@ -146,7 +146,7 @@ function EngPanel({ detailSlugs }: { detailSlugs: Set<string> }) {
           <div>
             <div className="status">
               <div className="stat"><div className="k mono"><span className="dot" />현재 접속</div><div className="v" id="sNow">-</div></div>
-              <div className="stat"><div className="k mono">오늘 방문</div><div className="v" id="sToday">-</div></div>
+              <div className="stat"><div className="k mono">오늘 / 총 방문</div><div className="v"><span id="sToday">-</span> <small>/ <span id="sTotal">-</span></small></div></div>
               <div className="stat"><div className="k mono">응답 시간</div><div className="v"><span id="sLat">-</span><small> ms</small></div></div>
               <div className="stat">
                 <div className="k mono">마지막 배포</div>
