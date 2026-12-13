@@ -165,50 +165,52 @@ function EngPanel({ detailSlugs }: { detailSlugs: Set<string> }) {
 }
 
 function LitPanel() {
+  // 틀은 EngPanel과 같음: 왼쪽 작은 이름표(+점묘 그림) / 오른쪽 본문
   return (
     <div className="panel lit" id="panel-lit" role="tabpanel" aria-labelledby="tab-lit" hidden>
-      <div className="lit-wrap">
-        <section className="lit-intro">
-          <canvas className="art art-lg" data-art="lamp" aria-hidden="true" />
-          <p className="statement" data-type="lit">{LIT.statement}</p>
-          <p className="facts-line">
-            {LIT.facts.map((f, i) => (
-              <span key={i}>
-                {i > 0 && <br />}
-                {f.keep ? <span className="nw">{f.keep}</span> : f.text}
-              </span>
-            ))}
-          </p>
-          <div className="links mono">
-            <a href={LINKS.brunch} target="_blank" rel="noopener">Brunch ↗</a>
-            <a href={LINKS.instagram} target="_blank" rel="noopener">Instagram ↗</a>
+      <div className="wrap">
+        <section className="row">
+          <div className="label mono"><b>01</b>소개<canvas className="art" data-art="lamp" aria-hidden="true" /></div>
+          <div>
+            <p className="statement" data-type="lit">{LIT.statement}</p>
+            <ul className="facts">
+              {LIT.facts.map((f, i) => (
+                <li key={i}>
+                  <span>{f.text}{f.keep && <span className="nw">{f.keep}</span>}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="links mono">
+              <a href={LINKS.brunch} target="_blank" rel="noopener">Brunch ↗</a>
+              <a href={LINKS.instagram} target="_blank" rel="noopener">Instagram ↗</a>
+            </div>
           </div>
         </section>
 
-        <section className="lrow">
-          <h2 className="vlabel head"><span className="n">02</span>책</h2>
+        <section className="row">
+          <div className="label mono"><b>02</b>책</div>
           <div className="books">
             {BOOKS.map((b) => (
               <a className={`book${b.own ? ' own' : ''}`} href={b.href} target="_blank" rel="noopener" key={b.title}>
-                <div className="cover"><Image src={b.cover} alt={`${b.title} 표지`} fill sizes="(max-width: 720px) 45vw, 260px" /></div>
+                <div className="cover"><Image src={b.cover} alt={`${b.title} 표지`} fill sizes="(max-width: 760px) 30vw, 260px" /></div>
                 <div className="t">{b.title}</div>
-                <div className="m">{b.meta}</div>
+                <div className="m"><span className="m-full">{b.meta}</span><span className="m-short">{b.short}</span></div>
                 <span className="r mono">교보문고 ↗</span>
               </a>
             ))}
           </div>
         </section>
 
-        <section className="lrow">
-          <h2 className="vlabel head"><span className="n">03</span>활동</h2>
-          <div className="acts-wrap">
-            <ul className="acts">
-              {ACTIVITIES.map((a) => (
-                <li key={a.text}><span className="y">{a.year}</span><span>{a.text}</span></li>
-              ))}
-            </ul>
-            <canvas className="art" data-art="book" aria-hidden="true" />
-          </div>
+        <section className="row">
+          <div className="label mono"><b>03</b>활동<canvas className="art" data-art="book" aria-hidden="true" /></div>
+          <ol className="awards">
+            {ACTIVITIES.map((a) => (
+              <li className="award" key={a.text}>
+                <span className="d mono">{a.year}</span>
+                <span className="t">{a.text}</span>
+              </li>
+            ))}
+          </ol>
         </section>
       </div>
     </div>

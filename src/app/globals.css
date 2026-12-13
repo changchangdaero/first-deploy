@@ -247,13 +247,9 @@ button { font: inherit; color: inherit; }
 }
 .book .t { margin-top: 14px; font-weight: 600; font-size: 17px; line-height: 1.4; }
 .book .m { margin-top: 4px; color: var(--muted); font-size: 14px; }
+.book .m-short { display: none; } /* 모바일에서만 짧은 설명 */
 .book .r { margin-top: 8px; display: inline-block; border-bottom: 1px solid var(--ink); }
 .book:hover .r { background: var(--ink); color: var(--paper); }
-.acts { list-style: none; margin: 0; padding: 0; }
-.acts li { display: grid; grid-template-columns: 80px minmax(0, 1fr) auto; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--paper2); align-items: baseline; }
-.acts li:first-child { padding-top: 0; }
-.acts .y { color: var(--muted); }
-.acts .k { color: var(--muted); }
 
 /* 연락 */
 .contact { background: var(--night); color: var(--paper); }
@@ -289,27 +285,12 @@ canvas.art { display: block; width: var(--aw, 128px); height: auto; image-render
 
 /* ③ 문학: 책 본문 판형 */
 .panel.lit { background: var(--paper-lit); }
-.lit-wrap { max-width: 880px; margin: 0 auto; padding: 0 32px; }
-.lit-intro { text-align: center; padding: 96px 0 88px; border-bottom: 1px solid #d9cfbb; }
-.lit-intro canvas.art { margin: 0 auto 40px; }
-.lit-intro .statement { font-family: var(--f-head-strong); font-size: 46px; line-height: 1.3; }
-.facts-line { margin: 26px 0 0; color: #4a463e; line-height: 2.1; }
-.facts-line .nw { white-space: nowrap; }
-.lit-intro .links { justify-content: center; margin-top: 28px; }
-.lrow { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 44px; padding: 80px 0; border-bottom: 1px solid #d9cfbb; }
-.lrow:last-child { border-bottom: 0; }
-.vlabel { margin: 0; writing-mode: vertical-rl; font-size: 24px; line-height: 1; letter-spacing: 0.35em; justify-self: center; }
-.vlabel .n { text-combine-upright: all; font-family: var(--f-mono); font-size: 12px; letter-spacing: 0; color: var(--muted); margin-bottom: 18px; font-weight: 400; }
-.lit .books { gap: 44px 28px; }
-.lit .book { text-align: center; }
-.lit .book .t { font-family: var(--f-head); font-weight: var(--w-head); font-size: 18px; margin-top: 18px; }
+/* 문학 패널은 엔지니어링과 같은 .row 틀을 씀. 여기는 문학에만 있는 것만 */
+.row > .label canvas.art[data-art='lamp'] { width: 144px; }
+.lit .book .t { font-weight: 600; }
 .lit .book .cover { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 10px 22px -8px rgba(0, 0, 0, 0.35); }
 .lit .book:hover .cover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18), 0 16px 28px -10px rgba(0, 0, 0, 0.4); }
 @media (prefers-reduced-motion: reduce) { .lit .book:hover .cover { transform: none; } }
-.acts-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: end; }
-.acts-wrap canvas.art { margin: 0; }
-.lit .acts li { grid-template-columns: 64px minmax(0, 1fr); border-color: #d9cfbb; padding: 16px 0; }
-.lit .acts .y { font-family: var(--f-head); color: var(--muted); }
 
 /* 연락: 창문 그림 */
 .contact .wrap { position: relative; }
@@ -403,10 +384,15 @@ canvas.art { display: block; width: var(--aw, 128px); height: auto; image-render
   .award .x { grid-column: 1 / 3; }
   .term-out { height: 46vh; }
   .term-bar .hint,   .console { padding: 0; }
-  .books { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
-  .acts li { grid-template-columns: 48px minmax(0, 1fr); }
-  .acts .k { display: none; }
-  /* Contact(모바일): 편지 아이콘 + 주소 + copy·메일 쓰기를 한 덩어리로, 바닥 줄은 한 줄 */
+  /* 책(모바일): 세 권을 한 줄에. 설명은 짧은 버전, '교보문고 ↗'는 숨김(표지·제목이 이미 링크) */
+  .books { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .book .cover { border-radius: 1px 4px 4px 1px; }
+  .lit .book .cover { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 6px 12px -6px rgba(0, 0, 0, 0.35); }
+  .book .t { margin-top: 10px; font-size: 13px; line-height: 1.35; }
+  .book .m { margin-top: 3px; font-size: 12px; line-height: 1.4; }
+  .book .m-full, .book .r { display: none; }
+  .book .m-short { display: inline; }
+      /* Contact(모바일): 편지 아이콘 + 주소 + copy·메일 쓰기를 한 덩어리로, 바닥 줄은 한 줄 */
   .contact .wrap { padding-top: 44px; padding-bottom: 24px; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; }
   .contact .label { grid-column: 1 / -1; margin-bottom: 14px; }
   .letter-link { position: static; grid-column: 1; grid-row: 2 / span 2; align-self: center; margin-left: -6px; }
@@ -429,15 +415,7 @@ canvas.art { display: block; width: var(--aw, 128px); height: auto; image-render
   #fade { height: 110px; }
   .row > .label:has(canvas.art) { min-height: 44px; }
   .row > .label canvas.art { position: absolute; right: 0; top: -10px; width: calc(var(--aw) * 0.5); margin: 0; }
-  .lit-wrap { padding: 0 20px; }
-  .lit-intro { padding: 64px 0 56px; }
-  .lit-intro canvas.art { width: calc(var(--aw) * 0.85); margin-bottom: 28px; }
-  .lit-intro .statement { font-size: 32px; }
-  .lrow { grid-template-columns: 1fr; gap: 24px; padding: 52px 0; }
-  .vlabel { writing-mode: horizontal-tb; justify-self: start; letter-spacing: 0; font-family: var(--f-mono); font-size: 12px; font-weight: 400; color: var(--muted); }
-  .vlabel .n { margin: 0 8px 0 0; color: var(--ink); font-size: 12px; }
-  .acts-wrap { grid-template-columns: 1fr; }
-  .acts-wrap canvas.art { justify-self: end; width: calc(var(--aw) * 0.7); }
+  .row > .label canvas.art[data-art='lamp'] { width: 72px; }
     .carousel { margin: 0 -20px; padding: 0 20px; overflow: hidden; }
   .cr-stage { --card-w: min(60vw, 236px); perspective: 900px; }
   .card .pv-img { aspect-ratio: 16 / 10; }
@@ -576,15 +554,17 @@ canvas.art { display: block; width: var(--aw, 128px); height: auto; image-render
 .topbar.solid .bar-nav + .bar-contact { margin-left: auto; }
 
 /* 사진 톤: 평소엔 흑백(대비 살짝↑), 보고 있는 것만 컬러.
-   카드: 가운데 카드만 컬러 / 책: 마우스를 올린 책만 컬러, 마우스가 없는 기기는 연한 컬러 */
+   카드: 가운데 카드만 컬러 / 책: 마우스를 올린 책, 또는 손가락이 닿아 있는 책(.is-touch)만 컬러 */
 .card .pv-img img,
 .book .cover img { filter: grayscale(1) contrast(1.08); transition: filter 0.4s ease; }
 .card:not(.is-side) .pv-img img { filter: none; }
+.book.is-touch .cover img { filter: none; transition-duration: 0.2s; }
 @media (hover: hover) {
   .book:hover .cover img, .book:focus-visible .cover img { filter: none; }
 }
 @media (hover: none) {
-  .book .cover img { filter: saturate(0.3) contrast(1.04); }
+  /* 꾹 눌러도 iOS 링크 미리보기·글자 선택이 뜨지 않게 */
+  .book { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
   .card .pv-img img, .book .cover img { transition: none; }

@@ -1071,6 +1071,25 @@ ${esc(p.summary)}
   on(window, 'resize', () => { barPaint(); barCheck(); });
   barPaint(); barCheck();
 
+  // ───────── 책 표지: 손가락이 닿아 있는 동안만 컬러(데스크톱의 hover 대신) ─────────
+  // 손가락이 10px 넘게 움직이면(화면 넘기기) 바로 흑백으로 되돌림
+  let touchBook = null, touchX = 0, touchY = 0;
+  const bookOff = () => { if (touchBook) touchBook.classList.remove('is-touch'); touchBook = null; };
+  document.querySelectorAll('.book').forEach((b) => {
+    on(b, 'touchstart', (e) => {
+      const p = e.touches[0]; if (!p) return;
+      bookOff(); touchBook = b; touchX = p.clientX; touchY = p.clientY;
+      b.classList.add('is-touch');
+    }, { passive: true });
+    on(b, 'touchmove', (e) => {
+      const p = e.touches[0];
+      if (touchBook && p && Math.hypot(p.clientX - touchX, p.clientY - touchY) > 10) bookOff();
+    }, { passive: true });
+    on(b, 'touchend', bookOff);
+    on(b, 'touchcancel', bookOff);
+  });
+  on(window, 'pagehide', bookOff);
+
   // ───────── 주소의 #engineering · #literature · #contact: 해당 갈래·위치로 ─────────
   function fromHash() {
     const h = location.hash;
