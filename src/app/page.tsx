@@ -23,9 +23,12 @@ async function recentCommits() {
   }
 }
 
+const SHOW_DETAIL_LINKS = false;
+
 export default async function Home() {
   const commits = await recentCommits();
-  const detailSlugs = projects.map((p) => p.slug);
+  // 상세 페이지를 다듬는 동안 카드와 터미널의 '자세히 보기' 링크를 끕니다. 다시 열 때 true로 바꾸면 됩니다.
+  const detailSlugs = SHOW_DETAIL_LINKS ? projects.map((p) => p.slug) : [];
 
   return (
     <>

@@ -29,6 +29,8 @@ export type SiteProject = {
   short: string; // 카드 아래 이름 목록
   category: string;
   preview: string; // 카드 그림 설명
+  image: string; // 카드 사진 (public/projects/<slug>/ 안의 실제 사진)
+  fit?: 'contain'; // 잘리면 안 되는 그림(도표·구조도)은 contain, 기본은 칸을 꽉 채움
   status: string; // 완료된 프로젝트의 오른쪽 표기(연도 등)
   wip?: boolean;
   summary: string;
@@ -36,12 +38,12 @@ export type SiteProject = {
 };
 
 export const PROJECTS: SiteProject[] = [
-  { slug: 'alertlens', title: 'AlertLens', short: 'AlertLens', category: 'Observability', preview: '아키텍처', status: '진행 중', wip: true, summary: 'Prometheus 알림 라벨이 조용히 깨진 위치를 찾고, 알림 그룹화에 주는 영향을 수치로 보여주는 진단 도구', stack: 'Prometheus · Alertmanager · Python · pint · Docker Compose' },
-  { slug: 'wafer-defect', title: 'WM-811K 웨이퍼 결함 분류', short: 'WM-811K', category: 'AI', preview: '클래스 분포', status: '2026', summary: '분류 난이도와 희소성에 따라 클래스별 증강량을 다르게 배분해 결함 Recall을 높인 프로젝트', stack: 'Python · PyTorch · MobileNetV2' },
-  { slug: 'hami', title: '햄이 (Hami)', short: '햄이', category: 'Desktop', preview: '앱 화면', status: '진행 중', wip: true, summary: '자연어로 대화하며 일정을 관리하는 데스크톱 펫 앱', stack: 'Electron · React · TypeScript · Gemini API' },
-  { slug: 'sentistock', title: 'SentiStock', short: 'SentiStock', category: 'Web', preview: '앱 화면', status: '2026', summary: '뉴스 감성 분석 기반 주식 투자 판단 보조 플랫폼 · LG CNS 최종 프로젝트 우수상', stack: 'TypeScript · Next.js' },
-  { slug: 'jenkins-ci', title: 'Jenkins 기반 CI/CD 파이프라인', short: 'Jenkins CI/CD', category: 'CI/CD', preview: '파이프라인 구조', status: '2025', summary: '이미지 빌드, Docker Hub push, Docker Compose 배포까지 파이프라인 스크립트로 자동화', stack: 'AWS EC2 · Jenkins · Docker · Docker Compose' },
-  { slug: '3tier-monitoring', title: '3-tier 인프라 구축 및 모니터링', short: '3-tier 인프라', category: 'Infra', preview: 'Grafana 대시보드', status: '완료', summary: 'VM 4대로 3-tier 웹 서비스를 구축하고 서버 자원 모니터링 환경까지 구성', stack: 'VMware · RHEL9 · Nginx · PostgreSQL · Prometheus · Grafana' },
+  { slug: 'alertlens', title: 'AlertLens', short: 'AlertLens', category: 'Observability', preview: '아키텍처', image: '/projects/alertlens/architecture.svg', fit: 'contain', status: '진행 중', wip: true, summary: 'Prometheus 알림 라벨이 조용히 깨진 위치를 찾고, 알림 그룹화에 주는 영향을 수치로 보여주는 진단 도구', stack: 'Prometheus · Alertmanager · Python · pint · Docker Compose' },
+  { slug: 'wafer-defect', title: 'WM-811K 웨이퍼 결함 분류', short: 'WM-811K', category: 'AI', preview: '클래스 분포', image: '/projects/wafer-defect/class-distribution.png', fit: 'contain', status: '2026', summary: '분류 난이도와 희소성에 따라 클래스별 증강량을 다르게 배분해 결함 Recall을 높인 프로젝트', stack: 'Python · PyTorch · MobileNetV2' },
+  { slug: 'hami', title: '햄이 (Hami)', short: '햄이', category: 'Desktop', preview: '앱 화면', image: '/projects/hami/thumbnail.png', status: '진행 중', wip: true, summary: '자연어로 대화하며 일정을 관리하는 데스크톱 펫 앱', stack: 'Electron · React · TypeScript · Gemini API' },
+  { slug: 'sentistock', title: 'SentiStock', short: 'SentiStock', category: 'Web', preview: '앱 화면', image: '/projects/sentistock/app-mockup.jpg', status: '2026', summary: '뉴스 감성 분석 기반 주식 투자 판단 보조 플랫폼 · LG CNS 최종 프로젝트 우수상', stack: 'TypeScript · Next.js' },
+  { slug: 'jenkins-ci', title: 'Jenkins 기반 CI/CD 파이프라인', short: 'Jenkins CI/CD', category: 'CI/CD', preview: '파이프라인 구조', image: '/projects/jenkins-ci/dockerhub-tags.png', status: '2025', summary: '이미지 빌드, Docker Hub push, Docker Compose 배포까지 파이프라인 스크립트로 자동화', stack: 'AWS EC2 · Jenkins · Docker · Docker Compose' },
+  { slug: '3tier-monitoring', title: '3-tier 인프라 구축 및 모니터링', short: '3-tier 인프라', category: 'Infra', preview: 'Grafana 대시보드', image: '/projects/3tier-monitoring/grafana-dashboard.png', status: '완료', summary: 'VM 4대로 3-tier 웹 서비스를 구축하고 서버 자원 모니터링 환경까지 구성', stack: 'VMware · RHEL9 · Nginx · PostgreSQL · Prometheus · Grafana' },
 ];
 
 // 기술 배지: [아이콘 키, 이름, 브랜드 색, 브랜드 색 위 글자색]
@@ -73,9 +75,9 @@ export const LIT = {
 };
 
 export const BOOKS = [
-  { title: '사랑과 타박상', meta: '에세이 · 저서 · 포레스트웨일', short: '에세이 · 저서 · 포레스트웨일', cover: '/site/love.png', href: 'https://product.kyobobook.co.kr/detail/S000214415930', own: true },
-  { title: '휘어진 숲길을 오래도록 걸었다', meta: '시 · 공저 · 〈청춘의 미학〉 수록', short: '시 · 공저', cover: '/site/forest.png', href: 'https://product.kyobobook.co.kr/detail/S000203156852' },
-  { title: '파도시집선 014 〈새벽〉', meta: '시 · 공저 · 〈해야 할 일〉 수록', short: '시 · 공저', cover: '/site/013.png', href: 'https://product.kyobobook.co.kr/detail/S000211708914' },
+  { title: '사랑과 타박상', meta: '에세이 · 저서 · 포레스트웨일', short: '에세이 · 저서 · 포레스트웨일', cover: '/site/book-love.jpg', href: 'https://product.kyobobook.co.kr/detail/S000214415930', own: true },
+  { title: '휘어진 숲길을 오래도록 걸었다', meta: '시 · 공저 · 〈청춘의 미학〉 수록', short: '시 · 공저', cover: '/site/book-forest.jpg', href: 'https://product.kyobobook.co.kr/detail/S000203156852' },
+  { title: '파도시집선 014 〈새벽〉', meta: '시 · 공저 · 〈해야 할 일〉 수록', short: '시 · 공저', cover: '/site/book-013.jpg', href: 'https://product.kyobobook.co.kr/detail/S000211708914' },
 ];
 
 export const ACTIVITIES = [

@@ -1,5 +1,6 @@
 // 메인 한 페이지의 본문: 첫 화면(3D) → 점묘 경계 → 갈래 탭 → Engineering / Literature → 터미널.
 // 움직임(3D, 카드 넘기기, 타이핑, 점묘 그림, 터미널 등)은 SiteRuntime이 이 마크업 위에 붙입니다.
+import Image from 'next/image';
 import Link from 'next/link';
 
 import { ACTIVITIES, AWARDS, BOOKS, ENG, LINKS, LIT, PROJECTS, STACK } from '@/data/site';
@@ -60,8 +61,9 @@ function EngPanel({ detailSlugs }: { detailSlugs: Set<string> }) {
               {PROJECTS.map((p, i) => (
                 <li className="card" key={p.slug} aria-roledescription="slide" aria-label={`${i + 1} / ${PROJECTS.length}: ${p.title}`}>
                   <div className="shot">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- 점묘 그림은 원본 크기 그대로(픽셀 보존) */}
-                    <span className="pv-img"><img src={`/site/pv-${p.slug}-t.png`} alt={`${p.title} ${p.preview}`} draggable={false} /></span>
+                    <span className={`pv-img${p.fit === 'contain' ? ' contain' : ''}`}>
+                      <Image src={p.image} alt={`${p.title} ${p.preview}`} fill sizes="(max-width: 720px) 80vw, 340px" draggable={false} unoptimized={p.image.endsWith('.svg')} priority={i === 0} />
+                    </span>
                   </div>
                   <div className="body">
                     <div className="meta mono">
@@ -188,8 +190,7 @@ function LitPanel() {
           <div className="books">
             {BOOKS.map((b) => (
               <a className={`book${b.own ? ' own' : ''}`} href={b.href} target="_blank" rel="noopener" key={b.title}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- 점묘 표지는 원본 크기 그대로 */}
-                <div className="cover"><img src={b.cover} alt={`${b.title} 표지`} /></div>
+                <div className="cover"><Image src={b.cover} alt={`${b.title} 표지`} fill sizes="(max-width: 720px) 45vw, 260px" /></div>
                 <div className="t">{b.title}</div>
                 <div className="m">{b.meta}</div>
                 <span className="r mono">교보문고 ↗</span>
