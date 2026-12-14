@@ -419,9 +419,13 @@ canvas.art { display: block; width: var(--aw, 128px); height: auto; image-render
   .contact .foot .to-top { margin-left: auto; font-size: 12px; }
   .panel { padding-bottom: 8px; }
     .hero-meta { display: none; } /* fps·장면 캡션은 개발용 → 모바일에선 숨김 */
-  .row > .label:has(canvas.art) { min-height: 44px; }
-  .row > .label canvas.art { position: absolute; right: 0; top: -10px; width: calc(var(--aw) * 0.5); margin: 0; }
-  .row > .label canvas.art[data-art='lamp'] { width: 72px; }
+  /* 섹션 그림(모바일): 이름표 바로 뒤에 작은 아이콘처럼 한 줄로 → 02 프로젝트 [그림]. 위쪽 탭 아이콘과 같은 규칙.
+     그림을 앞에 두면 그림 없는 섹션과 번호 시작선이 어긋나서 뒤에 둠 */
+  .row > .label:has(canvas.art) { display: flex; align-items: center; }
+  /* 크기는 그림 픽셀의 정확히 절반(높이 22~36px): 어중간한 배율이면 점이 고르지 않게 깨짐 */
+  .row > .label canvas.art, .row > .label canvas.art[data-art='lamp'] { position: static; width: calc(var(--aw) * 0.25); height: auto; margin: 0 0 0 12px; }
+  /* 목록 마지막 줄 밑줄은 섹션 구분선과 겹쳐 두 줄로 보여서 뺌 */
+  .awards .award:last-child { border-bottom: 0; padding-bottom: 0; }
     .carousel { margin: 0 -20px; padding: 0 20px; overflow: hidden; }
   .cr-stage { --card-w: min(60vw, 236px); perspective: 900px; }
   .card .pv-img { aspect-ratio: 16 / 10; }
