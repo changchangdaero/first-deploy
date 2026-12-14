@@ -25,7 +25,7 @@
 }
 #panel-eng { --ink: var(--ink-eng); --line: var(--ink-eng); --muted: var(--muted-eng); color: var(--ink); }
 #panel-lit { --ink: var(--ink-lit); --line: var(--ink-lit); --muted: var(--muted-lit); color: var(--ink); }
-body, .tabs, .panel.lit, .hero, .contact, #fade { transition: background-color 0.3s, color 0.3s; }
+body, .tabs, .panel.lit, .hero, .contact { transition: background-color 0.3s, color 0.3s; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
@@ -277,7 +277,7 @@ button { font: inherit; color: inherit; }
 
 /* 갈래 전환용 디더 막 */
 /* ① 첫 화면 → 종이: 점이 성겨지며 이어짐 */
-#fade { display: block; width: 100%; height: 150px; image-rendering: pixelated; background: var(--paper); margin-bottom: -1px; }
+#fade { display: block; height: 0; } /* 첫 화면과 본문 사이 경계 표식(효과 없음) */
 
 /* ② 섹션마다 작은 점묘 사물 */
 canvas.art { display: block; width: var(--aw, 128px); height: auto; image-rendering: pixelated; margin-top: 22px; }
@@ -412,7 +412,6 @@ canvas.art { display: block; width: var(--aw, 128px); height: auto; image-render
   .contact .foot .to-top { margin-left: auto; font-size: 12px; }
   .panel { padding-bottom: 8px; }
     .hero-meta { display: none; } /* fps·장면 캡션은 개발용 → 모바일에선 숨김 */
-  #fade { height: 110px; }
   .row > .label:has(canvas.art) { min-height: 44px; }
   .row > .label canvas.art { position: absolute; right: 0; top: -10px; width: calc(var(--aw) * 0.5); margin: 0; }
   .row > .label canvas.art[data-art='lamp'] { width: 72px; }

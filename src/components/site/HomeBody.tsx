@@ -241,7 +241,7 @@ export default function HomeBody({ detailSlugs }: { detailSlugs: string[] }) {
   return (
     <>
       <Hero />
-      <canvas id="fade" aria-hidden="true" />
+      <div id="fade" aria-hidden="true" />
       <main id="work">
         <div className="tabs">
           <div className="wrap" role="tablist" aria-label="갈래">

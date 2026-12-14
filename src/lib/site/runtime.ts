@@ -1015,24 +1015,8 @@ ${esc(p.summary)}
   hist.length = 0; histI = 0;
   window.__ndTerm = { open: openConsole, run };
 
-  // ───────── 경계: 아래로 갈수록 점이 성겨지며 종이로 ─────────
-  const fadeCv = $('fade'), fctx = fadeCv.getContext('2d');
-  function drawFade() {
-    const P = 3, w = Math.ceil(fadeCv.clientWidth / P), h = Math.ceil(fadeCv.clientHeight / P);
-    if (!w || !h) return;
-    fadeCv.width = w; fadeCv.height = h;
-    const im = fctx.createImageData(w, h), d = im.data, R = rnd(3);
-    const cl = Array.from({ length: w }, () => (R() - 0.5) * 0.16);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const t = y / (h - 1);
-      let v = Math.pow(t, 1.35) + cl[x] * Math.sin(t * Math.PI) + (R() - 0.5) * 0.05;
-      if (y === 0) v = 0; if (y === h - 1) v = 1;
-      const c = v > BAYER[(y & 7) * 8 + (x & 7)] ? PAPER : NIGHT, i = (y * w + x) * 4;
-      d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
-    }
-    fctx.putImageData(im, 0, 0);
-  }
-  drawFade(); on(window, 'resize', drawFade);
+  // ───────── 경계: 첫 화면(검정)과 본문(종이)을 효과 없이 바로 끊음. #fade는 위치 표식만 ─────────
+  const fadeCv = $('fade');
 
   // ───────── 머리줄: 점묘 경계를 지나면 종이 바탕이 Bayer 순서로 차오름(0.2초) ─────────
   const bar = $('topbar'), barCv = $('barBg'), bx = barCv.getContext('2d');
