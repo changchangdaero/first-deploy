@@ -21,7 +21,7 @@ export default function TopBar({ home = false }: { home?: boolean }) {
             <a href="#work" className="bar-tab" data-go="eng" aria-current="true"><span className="lg">Engineering</span><span className="sm">Eng</span></a>
             <a href="#work" className="bar-tab" data-go="lit"><span className="lg">Literature</span><span className="sm">Lit</span></a>
           </nav>
-          <button type="button" className="bar-term mono" id="barTerm" aria-haspopup="dialog" aria-label="터미널 열기" title="터미널 (`)">&gt;_</button>
+          <button type="button" className="bar-term mono" id="barTerm" aria-haspopup="dialog" aria-expanded="false" aria-controls="console" aria-label="터미널 열기" title="터미널 (`)">&gt;_</button>
           <a className="bar-contact mono" href="#contact"><span className="lg">Contact →</span><MailIcon /></a>
         </div>
       </header>

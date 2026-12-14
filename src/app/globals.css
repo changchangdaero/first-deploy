@@ -62,8 +62,13 @@ button { font: inherit; color: inherit; }
 .topbar .bar-term { background: none; border: 1px solid currentColor; color: inherit; cursor: pointer; font-weight: 500; line-height: 1; padding: 5px 7px; opacity: 0.85; transition: opacity 0.15s, background-color 0.15s, color 0.15s; }
 .topbar.solid .bar-term { margin-left: auto; }
 .topbar .bar-term:hover, .topbar .bar-term:focus-visible { opacity: 1; }
-.topbar:not(.solid) .bar-term:hover { background: var(--paper); color: var(--night); }
-.topbar.solid .bar-term:hover { background: var(--bar-ink); color: var(--bar-bg); }
+/* .on: 터미널이 열려 있는 동안. hover는 마우스 기기에서만(휴대폰은 누른 뒤에도 hover가 남아 닫혀도 켜진 것처럼 보임) */
+.topbar:not(.solid) .bar-term.on { background: var(--paper); color: var(--night); opacity: 1; }
+.topbar.solid .bar-term.on { background: var(--bar-ink); color: var(--bar-bg); opacity: 1; }
+@media (hover: hover) {
+  .topbar:not(.solid) .bar-term:hover { background: var(--paper); color: var(--night); }
+  .topbar.solid .bar-term:hover { background: var(--bar-ink); color: var(--bar-bg); }
+}
 .bar-contact { display: inline-flex; align-items: center; min-height: 44px; }
 .bar-contact:hover .lg { text-decoration: underline; text-underline-offset: 4px; }
 .topbar .sm { display: none; }

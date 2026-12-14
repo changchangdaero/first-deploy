@@ -999,19 +999,26 @@ ${esc(p.summary)}
   // 열고 닫기: 머리줄 >_ 버튼 · 키보드 ` (입력 칸 밖에서) · esc
   const consoleEl = $('console'), openTerm = $('barTerm');
   let termOpener = null;
+  // >_ 버튼이 열림 상태를 보여 줌(색 반전 · 화면 읽기용 이름)
+  function termBtnState(isOpen) {
+    openTerm.classList.toggle('on', isOpen);
+    openTerm.setAttribute('aria-expanded', String(isOpen));
+    openTerm.setAttribute('aria-label', isOpen ? '터미널 닫기' : '터미널 열기');
+  }
   function openConsole(from) {
     termOpener = from || document.activeElement;
-    consoleEl.hidden = false;
+    consoleEl.hidden = false; termBtnState(true);
     requestAnimationFrame(() => requestAnimationFrame(() => consoleEl.classList.add('open')));
     if (matchMedia('(hover: hover)').matches) later(() => input.focus({ preventScroll: true }), 50);
     else $('termClose').focus({ preventScroll: true });
   }
   function closeConsole() {
-    consoleEl.classList.remove('open');
+    consoleEl.classList.remove('open'); termBtnState(false);
     later(() => { if (!consoleEl.classList.contains('open')) consoleEl.hidden = true; }, REDUCED ? 0 : 330);
     if (termOpener && termOpener.focus) termOpener.focus({ preventScroll: true });
   }
-  on(openTerm, 'click', () => openConsole(openTerm));
+  // 같은 버튼을 한 번 더 누르면 닫힘(` 키와 같은 동작)
+  on(openTerm, 'click', () => (consoleEl.classList.contains('open') ? closeConsole() : openConsole(openTerm)));
   on($('termClose'), 'click', closeConsole);
   on(window, 'keydown', (e) => {
     const open = consoleEl.classList.contains('open');

@@ -16,7 +16,7 @@ function Hero() {
         <div className="wrap">
           <p className="kicker mono" lang="en">Changmin.dev</p>
           <h1 className="head">유창민</h1>
-          <p className="lead">공학 × 문학</p>
+          <p className="lead">공학과 문학</p>
           <div className="branches">
             <a className="branch" href="#work" data-go="eng"><span className="k">Engineering</span><span className="s mono">DevOps · AI</span></a>
             <a className="branch" href="#work" data-go="lit"><span className="k">Literature</span><span className="s mono">Prose · Poetry</span></a>
