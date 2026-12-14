@@ -1087,6 +1087,18 @@ ${esc(p.summary)}
   });
   on(window, 'pagehide', bookOff);
 
+  // ───────── 활동 포스터: 마우스가 없는 기기는 줄을 눌러 펼침(한 번에 하나). 데스크톱은 CSS hover ─────────
+  const actItems = [...document.querySelectorAll('.award.act')];
+  actItems.forEach((li) => {
+    const btn = li.querySelector('.act-btn');
+    on(btn, 'click', () => {
+      if (!matchMedia('(hover: none)').matches) return;
+      const open = !li.classList.contains('open');
+      actItems.forEach((o) => { o.classList.remove('open'); o.querySelector('.act-btn').setAttribute('aria-expanded', 'false'); });
+      if (open) { li.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
+    });
+  });
+
   // ───────── 주소의 #engineering · #literature · #contact: 해당 갈래·위치로 ─────────
   function fromHash() {
     const h = location.hash;
