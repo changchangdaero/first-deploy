@@ -432,7 +432,8 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
     if (cw !== t.w || ch !== t.h) { t.w = cw; t.h = ch; t.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); t.r.setSize(cw, ch, false); t.cam.aspect = cw / ch; t.cam.updateProjectionMatrix(); }
     const narrow = cw < 760, vh = 2 * Math.tan(T.MathUtils.degToRad(t.cam.fov / 2)) * t.cam.position.z, vw = vh * t.cam.aspect;
     const s = narrow ? (vw * 0.84) / 8.2 : Math.min(1.05, (vw * 0.7) / 10);
-    const cx = narrow ? 0.51 : 0.56, cy = narrow ? 0.5 : 0.38;
+    // 모바일: 캔버스는 첫 화면 전체지만, 쉬는 자리는 머리줄(52px) 아래 250px 칸의 한가운데
+    const cx = narrow ? 0.51 : 0.56, cy = narrow ? Math.min(0.5, (52 + 125) / ch) : 0.38;
     t.world.scale.setScalar(s); t.vw = vw; t.vh = vh; t.s = s;
     t.world.position.set((cx - 0.5) * vw, -(cy - 0.5) * vh, 0);
     triM[0] += (triMouse[0] - triM[0]) * 0.06; triM[1] += (triMouse[1] - triM[1]) * 0.06;
