@@ -204,16 +204,10 @@ function LitPanel() {
         <section className="row">
           <div className="label mono"><b>03</b>활동<canvas className="art" data-art="book" aria-hidden="true" /></div>
           <ol className="awards">
-            {ACTIVITIES.map((a, i) => (
-              <li className="award act" key={a.text}>
-                <button className="act-btn" type="button" aria-expanded="false" aria-controls={`act-poster-${i}`}>
-                  <span className="d mono">{a.year}</span>
-                  <span className="t">{a.text}</span>
-                  <span className="k mono">포스터</span>
-                </button>
-                <div className="act-poster" id={`act-poster-${i}`}>
-                  <Image src={a.poster.src} alt={`${a.text} 포스터`} width={a.poster.w} height={a.poster.h} sizes="(max-width: 760px) 320px, 220px" />
-                </div>
+            {ACTIVITIES.map((a) => (
+              <li className="award" key={a.text}>
+                <span className="d mono">{a.year}</span>
+                <span className="t">{a.text}</span>
               </li>
             ))}
           </ol>

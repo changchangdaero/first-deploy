@@ -79,9 +79,8 @@ export const BOOKS = [
   { title: '파도시집선 014 〈새벽〉', meta: '시 · 공저 · 〈해야 할 일〉 수록', short: '시 · 공저', cover: '/site/book-013.jpg', href: 'https://product.kyobobook.co.kr/detail/S000211708914' },
 ];
 
-// poster: 줄에 숨겨 두었다가 볼 때만 꺼내는 포스터(데스크톱은 마우스를 올리면, 모바일은 누르면). w·h는 파일의 실제 크기
 export const ACTIVITIES = [
-  { year: '2025', text: '딥앤와이드 출판사 서포터즈 9기', poster: { src: '/site/poster-deepwide.jpg', w: 600, h: 598 } },
-  { year: '2024', text: '복합문화공간 빈칸 〈낮과 밤〉 글 전시', poster: { src: '/site/poster-binkan.jpg', w: 600, h: 751 } },
-  { year: '2024', text: '인디펍 독립출판 서포터즈', poster: { src: '/site/poster-indiepub.jpg', w: 600, h: 848 } },
+  { year: '2025', text: '딥앤와이드 출판사 서포터즈 9기' },
+  { year: '2024', text: '복합문화공간 빈칸 〈낮과 밤〉 글 전시' },
+  { year: '2024', text: '인디펍 독립출판 서포터즈' },
 ];

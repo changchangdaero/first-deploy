@@ -186,31 +186,6 @@ button { font: inherit; color: inherit; }
 .award .p { padding: 2px 8px; border: 1px solid var(--ink); }
 .award .p.top { background: var(--amber); border-color: var(--amber); color: var(--ink); }
 .award .x { grid-column: 2 / 4; color: var(--muted); font-size: 14.5px; }
-/* 활동: 줄에 포스터를 숨겨 두고 볼 때만 꺼냄. 줄 모양은 수상 목록과 같음 */
-.award.act { display: block; position: relative; padding: 0; }
-.act-btn { display: grid; grid-template-columns: 80px minmax(0, 1fr) auto; gap: 4px 20px; align-items: baseline; width: 100%; padding: 16px 0; margin: 0; background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.award.act:first-child .act-btn { padding-top: 0; }
-.act-btn .k { color: var(--muted); font-size: 12px; transition: color 0.15s; }
-.act-btn:hover .k, .act-btn:focus-visible .k, .award.act.open .k { color: var(--ink); }
-.act-poster { line-height: 0; }
-.act-poster img { display: block; }
-@media (hover: hover) {
-  /* 데스크톱: 줄에 마우스를 올리면 '포스터' 표시 왼쪽에 떠오름 */
-  .act-poster { position: absolute; right: 72px; top: 50%; z-index: 3; pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(-50%) translateY(6px); transition: opacity 0.2s, transform 0.2s, visibility 0.2s; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.16), 0 14px 30px -10px rgba(0, 0, 0, 0.4); }
-  .award.act:first-child .act-poster { top: calc(50% - 8px); }
-  .act-poster img { height: 220px; width: auto; }
-  .award.act:hover .act-poster, .act-btn:focus-visible + .act-poster { opacity: 1; visibility: visible; transform: translateY(-50%); }
-}
-@media (hover: none) {
-  /* 모바일: 줄을 누르면 아래로 펼쳐짐(한 번에 하나) */
-  .act-btn { -webkit-tap-highlight-color: transparent; }
-  .act-btn .k::after { content: ' +'; }
-  .award.act.open .k::after { content: ' −'; }
-  .act-poster { display: none; padding: 0 0 18px; }
-  .award.act.open .act-poster { display: block; }
-  .act-poster img { width: 100%; max-width: 320px; height: auto; }
-}
-@media (prefers-reduced-motion: reduce) { .act-poster { transition: none; } }
 
 .stack { margin: 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px 16px; align-items: start; }
 .stack dt { color: var(--muted); padding-top: 7px; }
@@ -409,8 +384,6 @@ canvas.art { display: block; width: var(--aw, 128px); height: auto; image-render
   .award { grid-template-columns: minmax(0, 1fr) auto; }
   .award .d { grid-column: 1 / 3; }
   .award .x { grid-column: 1 / 3; }
-  .act-btn { grid-template-columns: minmax(0, 1fr) auto; }
-  .act-btn .d { grid-column: 1 / 3; }
   .term-out { height: 46vh; }
   .term-bar .hint,   .console { padding: 0; }
   /* 책(모바일): 세 권을 한 줄에. 설명은 짧은 버전, '교보문고 ↗'는 숨김(표지·제목이 이미 링크) */
