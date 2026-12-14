@@ -23,6 +23,8 @@ export type VisitorTrackingPayload = {
   utmSource?: string | null;
   utmMedium?: string | null;
   utmCampaign?: string | null;
+  // 브라우저가 프로그램에 조종되는 중(navigator.webdriver)이면 true
+  automation?: boolean;
 };
 
 export type VisitorVisitLog = {

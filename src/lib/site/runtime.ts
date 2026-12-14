@@ -883,12 +883,24 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
       takeStats(s); paintStats();
     } catch (e) {}
   }
+  // 주인 표시: ?me=1로 한 번 들어오면 이 브라우저는 방문 기록을 보내지 않고 숫자만 받음(?me=0이면 해제)
+  const OWNER_K = 'nd-owner';
+  function ownerFlag() {
+    const q = new URLSearchParams(location.search), me = q.get('me');
+    if (me === '1' || me === '0') {
+      try { me === '1' ? localStorage.setItem(OWNER_K, '1') : localStorage.removeItem(OWNER_K); } catch (e) {}
+      q.delete('me');
+      const rest = q.toString();
+      history.replaceState(history.state, '', location.pathname + (rest ? `?${rest}` : '') + location.hash);
+    }
+    try { return localStorage.getItem(OWNER_K) === '1'; } catch (e) { return false; }
+  }
   (async () => {
-    try {
+    if (!ownerFlag()) try {
       const q = new URLSearchParams(location.search);
       const r = await fetch('/api/visitors', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ac.signal,
-        body: JSON.stringify({ visitorId: visitorId(), landingPath: location.pathname, referrer: document.referrer, utmSource: q.get('utm_source'), utmMedium: q.get('utm_medium'), utmCampaign: q.get('utm_campaign') }),
+        body: JSON.stringify({ visitorId: visitorId(), landingPath: location.pathname, referrer: document.referrer, utmSource: q.get('utm_source'), utmMedium: q.get('utm_medium'), utmCampaign: q.get('utm_campaign'), automation: navigator.webdriver === true }),
       });
       takeStats(await r.json());
     } catch (e) {}

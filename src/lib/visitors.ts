@@ -46,7 +46,14 @@ function cleanLandingPath(value: string | undefined) {
   return path?.startsWith('/') && !path.startsWith('//') ? path : '/';
 }
 
-function assessVisitor(userAgent: string): VisitorAssessment {
+// 공개 숫자(오늘·총 방문, 현재 접속)에서 빼는 분류: 확실한 봇 + 자동화 브라우저 의심
+const UNCOUNTED_CLASSES: VisitorClass[] = ['bot', 'suspected_bot'];
+const isCounted = (visitorClass: VisitorClass) => !UNCOUNTED_CLASSES.includes(visitorClass);
+
+function assessVisitor(userAgent: string, automation = false): VisitorAssessment {
+  if (automation) {
+    return { visitorClass: 'suspected_bot', botScore: 90, reasons: ['webdriver_flag'] };
+  }
   if (!userAgent) {
     return { visitorClass: 'bot', botScore: 100, reasons: ['user_agent_missing'] };
   }
@@ -164,7 +171,7 @@ export async function getVisitorPulse(): Promise<{ now: number; hourly: number[]
     .from('visitor_visit_logs')
     .select('last_visited_at, visitor_class')
     .gte('last_visited_at', since)
-    .neq('visitor_class', 'bot')
+    .not('visitor_class', 'in', `(${UNCOUNTED_CLASSES.join(',')})`)
     .limit(5000);
   if (!logs.error) {
     times = (logs.data ?? []).map((row) => row.last_visited_at as string);
@@ -207,7 +214,7 @@ export async function recordVisitorObservation(
   const visitDate = getTodayInSeoulDate();
   const now = new Date().toISOString();
   const userAgent = cleanText(request.headers.get('user-agent'), 500) ?? '';
-  const assessment = assessVisitor(userAgent);
+  const assessment = assessVisitor(userAgent, payload.automation === true);
   const source = getTrafficSource(payload, request);
   const [{ data: existing, error: existingError }, { count: priorCount, error: priorError }] = await Promise.all([
     supabase.from('visitor_visit_logs').select('visitor_id').eq('visitor_id', payload.visitorId).eq('visit_date', visitDate).maybeSingle(),
@@ -215,7 +222,7 @@ export async function recordVisitorObservation(
   ]);
   if (existingError) {
     if (isMissingVisitLogTable(existingError)) {
-      return assessment.visitorClass === 'bot' ? getVisitorStats() : recordVisitorVisit(payload.visitorId);
+      return isCounted(assessment.visitorClass) ? recordVisitorVisit(payload.visitorId) : getVisitorStats();
     }
     throw new Error(existingError.message);
   }
@@ -247,7 +254,7 @@ export async function recordVisitorObservation(
       });
   if (logResult.error && logResult.error.code !== '23505') throw new Error(logResult.error.message);
 
-  return assessment.visitorClass === 'bot' ? getVisitorStats() : recordVisitorVisit(payload.visitorId);
+  return isCounted(assessment.visitorClass) ? recordVisitorVisit(payload.visitorId) : getVisitorStats();
 }
 
 export async function getAdminVisitorLogs(limit = 250): Promise<VisitorVisitLog[]> {
