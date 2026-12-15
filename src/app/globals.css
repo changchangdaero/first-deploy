@@ -563,19 +563,9 @@ canvas.art { display: block; width: var(--aw, 128px); height: auto; image-render
 /* 상세 페이지 머리줄: 터미널 버튼이 없으니 Contact를 오른쪽 끝으로 */
 .topbar.solid .bar-nav + .bar-contact { margin-left: auto; }
 
-/* 사진 톤: 평소엔 흑백(대비 살짝↑), 보고 있는 것만 컬러.
-   카드: 가운데 카드만 컬러 / 책: 마우스를 올린 책, 또는 손가락이 닿아 있는 책(.is-touch)만 컬러 */
-.card .pv-img img,
-.book .cover img { filter: grayscale(1) contrast(1.08); transition: filter 0.4s ease; }
+/* 사진 톤: 프로젝트 카드는 가운데 카드만 컬러, 옆 카드는 흑백(대비 살짝↑). 책 표지는 늘 컬러 */
+.card .pv-img img { filter: grayscale(1) contrast(1.08); transition: filter 0.4s ease; }
 .card:not(.is-side) .pv-img img { filter: none; }
-.book.is-touch .cover img { filter: none; transition-duration: 0.2s; }
-@media (hover: hover) {
-  .book:hover .cover img, .book:focus-visible .cover img { filter: none; }
-}
-@media (hover: none) {
-  /* 꾹 눌러도 iOS 링크 미리보기·글자 선택이 뜨지 않게 */
-  .book { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .card .pv-img img, .book .cover img { transition: none; }
+  .card .pv-img img { transition: none; }
 }
