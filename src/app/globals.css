@@ -86,6 +86,9 @@ button { font: inherit; color: inherit; }
   opacity: 1; transition: opacity 0.5s steps(4);
 }
 .hero-copy.pre { opacity: 0; }
+/* 글 상자의 빈 곳은 뒤의 3D가 눌리도록 통과시키고, 단추만 받음 */
+.hero-copy { pointer-events: none; }
+.hero-copy a, .hero-copy button { pointer-events: auto; }
 .hero .kicker { margin: 0 0 14px; color: #a0a0a0; }
 .hero h1 { margin: 0; font-family: var(--f-head-strong); font-size: 80px; line-height: 1.05; }
 .hero .lead { margin: 18px 0 0; font-size: 18px; color: #d4d4d4; }
@@ -365,10 +368,10 @@ canvas.art { display: block; width: var(--aw, 128px); height: auto; image-render
   .hero-copy { padding-bottom: 76px; }
   /* 모바일 3D: 화면 높이 대신 고정 상자 → 주소창이 접혀도 크기·배치가 그대로, 평범하게 스크롤 */
   .hero { height: auto; min-height: 0; padding-top: 52px; }
-  /* 캔버스는 첫 화면 전체(데스크톱처럼 이름 뒤까지 끌 수 있게). 이름 위 250px는 여백(margin)으로 비워 3D 자리를 만듦.
+  /* 캔버스는 첫 화면 전체(데스크톱처럼 이름 뒤까지 끌 수 있게). 이름 위 345px는 여백(margin)으로 비워 3D 자리를 만듦.
      padding이 아니라 margin이어야 그 자리를 누를 때 글 상자가 아니라 캔버스가 받음 */
   #tri { position: absolute; inset: 0; height: 100%; }
-  .hero-copy { position: relative; margin-top: 250px; padding: 20px 0 64px; }
+  .hero-copy { position: relative; margin-top: 345px; padding: 20px 0 64px; }
   .hero h1 { font-size: 48px; }
   .hero .lead { font-size: 16px; margin-top: 12px; }
   .branches { margin-top: 22px; flex-direction: column; }

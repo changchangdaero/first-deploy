@@ -204,6 +204,7 @@ function triDrawCode(x, typed, caretOn) {
   if (caretOn) { x.fillStyle = '#c8321e'; x.fillRect(cx + 1, cy - 10, 2.5, 20); }
 }
 const SEG_TRI = 32;
+const PHOTO = 1.85; // 사진 한 변(원고지 높이 2.6의 약 70%)
 const triEase = (x) => { x = Math.min(1, Math.max(0, x)); const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 
 export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions) {
@@ -321,26 +322,42 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
     const sheet = new T.Mesh(sheetGeo, new T.MeshStandardMaterial({ map: sheetTex, color: 0x9a9a9a, side: T.DoubleSide, roughness: 0.92, envMapIntensity: 0, toneMapped: false }));
     const sheetG = new T.Group(); sheetG.add(sheet); sheet.scale.setScalar(1.3);
 
+    // 내 사진: 흰 테두리가 있는 정사각형 인화지. 사진을 다 받은 뒤에만 나타나고, 못 받으면 노트북·원고지만 보임
+    const pc = document.createElement('canvas'); pc.width = 720; pc.height = 720;
+    const photoTex = new T.CanvasTexture(pc); photoTex.colorSpace = T.SRGBColorSpace; photoTex.anisotropy = 8;
+    const photoGeo = new T.PlaneGeometry(PHOTO, PHOTO, 14, 14);
+    const photoG = new T.Group(); photoG.add(new T.Mesh(photoGeo, new T.MeshLambertMaterial({ map: photoTex, color: 0xb4b4b4, side: T.DoubleSide, toneMapped: false })));
+    const photoImg = new Image();
+    photoImg.onload = () => {
+      if (!alive || !TRI) return;
+      const px = pc.getContext('2d'); px.fillStyle = '#f4f4f2'; px.fillRect(0, 0, 720, 720); px.drawImage(photoImg, 36, 36, 648, 648);
+      photoTex.needsUpdate = true; TRI.photoAt = performance.now();
+      if (REDUCED) triadFrame(); // 움직임 줄이기에선 한 번만 그리므로 다시 그림
+    };
+
     const mkHit = (w, h) => new T.Mesh(new T.PlaneGeometry(w, h), basic({ transparent: true, opacity: 0, depthWrite: false }));
     const nodes = [
       { g: laptop, rest: new T.Vector3(-2.6, 0.05, 0), amp: [0.07, 0.09, 0.12], ph: 0.0, out: [new T.Vector3(1.32, 0.1, 0)], hit: mkHit(3, 2) },
       { g: sheetG, rest: new T.Vector3(2.75, 0, -0.3), amp: [0.08, 0.08, 0.14], ph: 4.2, out: [new T.Vector3(-0.96, 0.06, 0)], hit: mkHit(2.05, 2.7) },
+      { g: photoG, rest: new T.Vector3(0.35, -2.9, 0), amp: [0.08, 0.07, 0.12], ph: 2.1, out: [new T.Vector3(PHOTO * 0.32, PHOTO / 2, 0), new T.Vector3(-PHOTO * 0.32, PHOTO / 2, 0)], hit: mkHit(PHOTO + 0.1, PHOTO + 0.1) },
     ];
+    nodes[0].out.push(new T.Vector3(0.3, -0.86, 1.86)); nodes[1].out.push(new T.Vector3(-0.25, -1.3, 0));
     for (const n of nodes) { n.p = n.rest.clone(); n.v = new T.Vector3(); n.g.add(n.hit); n.g.position.copy(n.rest); world.add(n.g); n.k = 1; }
 
-    // 선: 노트북—원고지. 가운데 조절점이 늦게 따라와서 고무줄처럼 휘었다 펴짐. 가운데에 작은 동그라미
-    const links = [[0, 1, 0, 0]].map(([a, b, oa, ob]) => {
+    // 선: 노트북 → 원고지 → 사진 → 노트북으로 닫히는 삼각형. 가운데 조절점이 늦게 따라와서 고무줄처럼 휘었다 펴짐. 가운데에 작은 동그라미
+    const links = [[0, 1, 0, 0, 0.45], [1, 2, 1, 0, 1.4], [2, 0, 1, 1, 2.1]].map(([a, b, oa, ob, at]) => {
       const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array((SEG_TRI + 1) * 3), 3));
       const mat = new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false });
       const line = new T.Line(geo, mat); world.add(line);
       const dot = () => { const d = new T.Mesh(new T.CircleGeometry(0.05, 20), basic({ color: 0xffffff, transparent: true })); world.add(d); return d; };
       const dm = new T.Mesh(new T.CircleGeometry(0.085, 24), basic({ color: 0xffffff, transparent: true, opacity: 0 })); world.add(dm);
-      return { a, b, oa, ob, geo, mat, line, da: dot(), db: dot(), dm, c: null, cv: new T.Vector3(), op: 0.5 };
+      return { a, b, oa, ob, at, geo, mat, line, da: dot(), db: dot(), dm, c: null, cv: new T.Vector3(), op: 0.5 };
     });
     const pulse = new T.Mesh(new T.CircleGeometry(0.035, 16), basic({ color: 0xffffff, transparent: true, opacity: 0 })); world.add(pulse);
     const glow = new T.Mesh(new T.CircleGeometry(0.12, 24), basic({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); world.add(glow);
 
-    TRI = { T, r, scene, cam, world, nodes, links, codeX, codeTex, codeKey: '', sheetGeo, sheetBase: sheetGeo.attributes.position.array.slice(), pulse, glow, ray: new T.Raycaster(), ndc: new T.Vector2(), hover: -1, drag: -1, dragOff: new T.Vector3(), w: 0, h: 0, plane: new T.Plane() };
+    TRI = { T, r, scene, cam, world, nodes, links, codeX, codeTex, codeKey: '', sheetGeo, sheetBase: sheetGeo.attributes.position.array.slice(), photoGeo, photoBase: photoGeo.attributes.position.array.slice(), photoAt: 0, pulse, glow, ray: new T.Raycaster(), ndc: new T.Vector2(), hover: -1, drag: -1, dragOff: new T.Vector3(), w: 0, h: 0, plane: new T.Plane() };
+    photoImg.src = '/site/me.jpg';
     on(triCv, 'pointerdown', triDown);
     // 끄는 동안 글자 선택·끌어 놓기가 시작되지 않게
     on(triCv, 'mousedown', (e) => { if (TRI && TRI.hover >= 0) e.preventDefault(); });
@@ -386,7 +403,7 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
   function triHitAt(p) {
     if (!TRI) return -1;
     const t = TRI; triPick(p);
-    const hits = t.ray.intersectObjects(t.nodes.map((n) => n.hit), false);
+    const hits = t.ray.intersectObjects(t.nodes.filter((n) => n.g.visible).map((n) => n.hit), false);
     return hits.length ? t.nodes.findIndex((n) => n.hit === hits[0].object) : -1;
   }
   function triDown(e) {
@@ -412,7 +429,7 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
       if (hit) { const n = t.nodes[t.drag]; n.p.copy(t.world.worldToLocal(hit)).sub(t.dragOff); triClamp(n); n.v.set(0, 0, 0); }
       return;
     }
-    const hits = t.ray.intersectObjects(t.nodes.map((n) => n.hit), false);
+    const hits = t.ray.intersectObjects(t.nodes.filter((n) => n.g.visible).map((n) => n.hit), false);
     t.hover = hits.length ? t.nodes.findIndex((n) => n.hit === hits[0].object) : -1;
     triCv.style.cursor = t.hover >= 0 ? 'grab' : '';
   }, { passive: true });
@@ -432,7 +449,7 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
     if (cw !== t.w || ch !== t.h) { t.w = cw; t.h = ch; t.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); t.r.setSize(cw, ch, false); t.cam.aspect = cw / ch; t.cam.updateProjectionMatrix(); }
     const narrow = cw < 760, vh = 2 * Math.tan(T.MathUtils.degToRad(t.cam.fov / 2)) * t.cam.position.z, vw = vh * t.cam.aspect;
     const s = narrow ? (vw * 0.84) / 8.2 : Math.min(1.05, (vw * 0.7) / 10);
-    // 모바일: 캔버스는 첫 화면 전체지만, 쉬는 자리는 머리줄(52px) 아래 250px 칸의 한가운데
+    // 모바일: 캔버스는 첫 화면 전체지만, 쉬는 자리는 머리줄(52px) 아래 250px 칸의 한가운데(사진은 그 아래로 내려옴)
     const cx = narrow ? 0.51 : 0.56, cy = narrow ? Math.min(0.5, (52 + 125) / ch) : 0.38;
     t.world.scale.setScalar(s); t.vw = vw; t.vh = vh; t.s = s;
     t.world.position.set((cx - 0.5) * vw, -(cy - 0.5) * vh, 0);
@@ -458,9 +475,9 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
       if (still) { n.p.copy(n.rest); continue; }
       n.v.addScaledVector(n.f, dt).multiplyScalar(Math.exp(-3.6 * dt)); n.p.addScaledVector(n.v, dt); triClamp(n);
     }
-    // 첫 등장: 노트북 → 선이 오른쪽으로 → 원고지
-    const appear = [triEase((el - 0.1) / 0.7), triEase((el - 1.0) / 0.65)];
-    const linkP = Math.min(1, Math.max(0, (el - 0.45) / 0.75)), linkE = 1 - Math.pow(1 - linkP, 3);
+    // 첫 등장: 노트북 → 원고지 → 사진, 마지막 선이 노트북으로 돌아와 삼각형이 닫힘. 사진이 늦게 오면 그때부터 이어짐
+    const elP = !t.photoAt ? 0 : still ? 99 : Math.min(el, (now - t.photoAt) / 1000 + 1.3);
+    const appear = [triEase((el - 0.1) / 0.7), triEase((el - 1.0) / 0.65), triEase((elP - 1.85) / 0.65)];
     for (let i = 0; i < N.length; i++) {
       const n = N[i], target = (t.hover === i && t.drag < 0) || t.drag === i ? 1.05 : 1;
       n.k += (target - n.k) * 0.15;
@@ -470,6 +487,16 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
     N[0].g.rotation.set(still ? 0 : Math.sin(tm * 0.31) * 0.03, 0.3 + (still ? 0 : Math.sin(tm * 0.21) * 0.06), 0);
     N[0].g.children[0].rotation.x = -0.1 + Math.pow(1 - lidT, 3) * 1.47; // 덮개가 닫힌 채 나타나서 열림
     N[1].g.rotation.set(0.04 + (still ? 0 : Math.sin(tm * 0.3) * 0.05), -0.3 + (still ? 0 : Math.sin(tm * 0.16) * 0.45), 0.04);
+    // 사진: 얼굴이 늘 앞을 보도록 조금만 돌고, 모서리만 살짝 휨
+    N[2].g.rotation.set(0.02 + (still ? 0 : Math.sin(tm * 0.27) * 0.05), 0.1 + (still ? 0 : Math.sin(tm * 0.19) * 0.2), -0.05 + (still ? 0 : Math.sin(tm * 0.23) * 0.02));
+    {
+      const pp = t.photoGeo.attributes.position, pb = t.photoBase, ts = still ? 0 : tm;
+      for (let i = 0; i < pp.count; i++) {
+        const u = pb[i * 3] / PHOTO + 0.5, v = pb[i * 3 + 1] / PHOTO + 0.5;
+        pp.array[i * 3 + 2] = 0.16 * (u - 0.5) * (u - 0.5) + 0.04 * Math.sin(v * 2.4 + ts * 0.7) * u;
+      }
+      pp.needsUpdate = true; t.photoGeo.computeVertexNormals();
+    }
     // 원고지: 천천히 휘는 종이
     const sp = t.sheetGeo.attributes.position, sb = t.sheetBase;
     for (let i = 0; i < sp.count; i++) {
@@ -487,6 +514,7 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
     const inv = new T.Matrix4().copy(t.world.matrixWorld).invert(), local = (n, o) => n.g.localToWorld(o.clone()).applyMatrix4(inv);
     const hl = t.drag >= 0 ? t.drag : t.hover;
     for (const L of t.links) {
+      const linkP = Math.min(1, Math.max(0, ((L.at > 1 ? elP : el) - L.at) / 0.75)), linkE = 1 - Math.pow(1 - linkP, 3);
       const A = N[L.a], B = N[L.b], pa = local(A, A.out[L.oa]), pb2 = local(B, B.out[L.ob]);
       const mid = pa.clone().add(pb2).multiplyScalar(0.5);
       if (!L.c) L.c = mid.clone();
@@ -507,11 +535,11 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
       L.dm.material.opacity = Math.max(0, Math.min(1, (linkE - 0.5) / 0.2)) * (0.6 + L.op * 0.4);
       L.pts = [pa, L.c, pb2];
     }
-    // 빛 점: 5초마다 한 번, 선을 따라 노트북에서 원고지로 흘러감
+    // 빛 점: 5초마다 한 번, 세 변을 번갈아 흘러감
     if (!still && el > 3) {
       const per = 5.2, k = Math.floor(tm / per), u = (tm % per) / 1.3;
       if (u < 1) {
-        const L = t.links[k % t.links.length], [p0, p1, p2] = L.pts, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u;
+        const L = t.links[elP > 3 ? k % t.links.length : 0], [p0, p1, p2] = L.pts, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u;
         t.pulse.position.set(a * p0.x + b * p1.x + c * p2.x, a * p0.y + b * p1.y + c * p2.y, a * p0.z + b * p1.z + c * p2.z + 0.01);
         t.glow.position.copy(t.pulse.position);
         const o = Math.sin(u * Math.PI); t.pulse.material.opacity = o; t.glow.material.opacity = o * 0.12;
