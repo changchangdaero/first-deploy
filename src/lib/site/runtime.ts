@@ -254,7 +254,7 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
 
   // ───────── 첫 화면 3D ─────────
   const triCv = $('tri');
-  let TRI = null, THREE = null, triT0 = -1e9, triMouse = [0, 0], triM = [0, 0], triPrevT = 0, triFailed = false;
+  let TRI = null, THREE = null, triFirst = false, triMouse = [0, 0], triM = [0, 0], triPrevT = 0, triFailed = false;
   function triSetup() {
     const T = THREE;
     const r = new T.WebGLRenderer({ canvas: triCv, antialias: true, alpha: true });
@@ -345,7 +345,7 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
     for (const n of nodes) { n.p = n.rest.clone(); n.v = new T.Vector3(); n.g.add(n.hit); n.g.position.copy(n.rest); world.add(n.g); n.k = 1; }
 
     // 선: 노트북 → 원고지 → 사진 → 노트북으로 닫히는 삼각형. 가운데 조절점이 늦게 따라와서 고무줄처럼 휘었다 펴짐. 가운데에 작은 동그라미
-    const links = [[0, 1, 0, 0, 0.45], [1, 2, 1, 0, 1.4], [2, 0, 1, 1, 2.1]].map(([a, b, oa, ob, at]) => {
+    const links = [[0, 1, 0, 0, 0.5], [1, 2, 1, 0, 1.0], [2, 0, 1, 1, 1.5]].map(([a, b, oa, ob, at]) => {
       const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array((SEG_TRI + 1) * 3), 3));
       const mat = new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false });
       const line = new T.Line(geo, mat); world.add(line);
@@ -441,8 +441,12 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
     if (!TRI) { try { triSetup(); } catch (e) { triFailed = true; console.warn('3D', e); return; } }
     const t = TRI, T = t.T, now = performance.now();
     const still = REDUCED;
-    if (triT0 === -1e9 && !still) triT0 = now - (2.6 + TRI_TYPE.fastEnd) * 1000; // 연출을 이미 본 사람: 다 떠 있고 코드는 몇 줄 쳐진 상태
-    const el = still ? 99 : (now - triT0) / 1000, tm = still ? 0 : now / 1000;
+    // 등장의 0초: 3D와 사진이 모두 준비된 때(사진은 최대 1초만 기다림). 들어올 때마다 같은 순서로 나타남
+    if (!t.readyAt) t.readyAt = now;
+    if (!t.startAt && (t.photoAt || now - t.readyAt > 1000)) t.startAt = now;
+    const ea = still ? 99 : t.startAt ? (now - t.startAt) / 1000 : 0;
+    // 코드 치기 시계: 첫 방문은 빈 화면부터, 이미 본 사람은 몇 줄 쳐진 상태부터
+    const el = still ? 99 : ea + (triFirst ? 0 : 2.6 + TRI_TYPE.fastEnd), tm = still ? 0 : now / 1000;
     const dt = Math.min(1 / 30, Math.max(0, (now - (triPrevT || now)) / 1000)); triPrevT = now;
     const cw = triCv.clientWidth, ch = triCv.clientHeight;
     if (!cw || !ch) return;
@@ -475,15 +479,15 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
       if (still) { n.p.copy(n.rest); continue; }
       n.v.addScaledVector(n.f, dt).multiplyScalar(Math.exp(-3.6 * dt)); n.p.addScaledVector(n.v, dt); triClamp(n);
     }
-    // 첫 등장: 노트북 → 원고지 → 사진, 마지막 선이 노트북으로 돌아와 삼각형이 닫힘. 사진이 늦게 오면 그때부터 이어짐
-    const elP = !t.photoAt ? 0 : still ? 99 : Math.min(el, (now - t.photoAt) / 1000 + 1.3);
-    const appear = [triEase((el - 0.1) / 0.7), triEase((el - 1.0) / 0.65), triEase((elP - 1.85) / 0.65)];
+    // 등장: 셋이 거의 동시에 떠오르고, 선 세 개가 차례로 이어져 삼각형이 닫힘. 사진이 늦으면 사진 쪽 선은 도착한 뒤에 이어짐
+    const eaP = !t.photoAt ? 0 : still ? 99 : Math.min(ea, (now - t.photoAt) / 1000);
+    const appear = [triEase(ea / 0.5), triEase((ea - 0.06) / 0.5), triEase((eaP - 0.12) / 0.5)];
     for (let i = 0; i < N.length; i++) {
       const n = N[i], target = (t.hover === i && t.drag < 0) || t.drag === i ? 1.05 : 1;
       n.k += (target - n.k) * 0.15;
       n.g.position.copy(n.p); n.g.scale.setScalar(Math.max(0.0001, appear[i] * n.k)); n.g.visible = appear[i] > 0.001;
     }
-    const lidT = Math.max(0, Math.min(1, (el - 0.35) / 0.9));
+    const lidT = Math.max(0, Math.min(1, (ea - 0.05) / 0.7));
     N[0].g.rotation.set(still ? 0 : Math.sin(tm * 0.31) * 0.03, 0.3 + (still ? 0 : Math.sin(tm * 0.21) * 0.06), 0);
     N[0].g.children[0].rotation.x = -0.1 + Math.pow(1 - lidT, 3) * 1.47; // 덮개가 닫힌 채 나타나서 열림
     N[1].g.rotation.set(0.04 + (still ? 0 : Math.sin(tm * 0.3) * 0.05), -0.3 + (still ? 0 : Math.sin(tm * 0.16) * 0.45), 0.04);
@@ -514,7 +518,7 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
     const inv = new T.Matrix4().copy(t.world.matrixWorld).invert(), local = (n, o) => n.g.localToWorld(o.clone()).applyMatrix4(inv);
     const hl = t.drag >= 0 ? t.drag : t.hover;
     for (const L of t.links) {
-      const linkP = Math.min(1, Math.max(0, ((L.at > 1 ? elP : el) - L.at) / 0.75)), linkE = 1 - Math.pow(1 - linkP, 3);
+      const linkP = Math.min(1, Math.max(0, ((L.a === 2 || L.b === 2 ? eaP : ea) - L.at) / 0.7)), linkE = 1 - Math.pow(1 - linkP, 3);
       const A = N[L.a], B = N[L.b], pa = local(A, A.out[L.oa]), pb2 = local(B, B.out[L.ob]);
       const mid = pa.clone().add(pb2).multiplyScalar(0.5);
       if (!L.c) L.c = mid.clone();
@@ -536,10 +540,10 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
       L.pts = [pa, L.c, pb2];
     }
     // 빛 점: 5초마다 한 번, 세 변을 번갈아 흘러감
-    if (!still && el > 3) {
-      const per = 5.2, k = Math.floor(tm / per), u = (tm % per) / 1.3;
+    if (!still && ea > 2.8) {
+      const per = 5.2, te = ea - 2.8, k = Math.floor(te / per), u = (te % per) / 1.3;
       if (u < 1) {
-        const L = t.links[elP > 3 ? k % t.links.length : 0], [p0, p1, p2] = L.pts, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u;
+        const L = t.links[eaP > 2.3 ? k % t.links.length : 0], [p0, p1, p2] = L.pts, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u;
         t.pulse.position.set(a * p0.x + b * p1.x + c * p2.x, a * p0.y + b * p1.y + c * p2.y, a * p0.z + b * p1.z + c * p2.z + 0.01);
         t.glow.position.copy(t.pulse.position);
         const o = Math.sin(u * Math.PI); t.pulse.material.opacity = o; t.glow.material.opacity = o * 0.12;
@@ -574,7 +578,7 @@ export function startSite({ page, commits = [], detailSlugs = [] }: StartOptions
     try { localStorage.setItem('nd-intro', '1'); } catch (e) {}
   }
   function playIntro() {
-    triT0 = performance.now() + 250;
+    triFirst = true;
     copy.classList.add('pre'); skipBtn.classList.add('show');
     const t0 = performance.now();
     const step = (now) => {
